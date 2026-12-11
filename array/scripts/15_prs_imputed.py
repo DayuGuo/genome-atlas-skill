@@ -6,7 +6,7 @@ target sample Beagle's DR2/AF are functions of the sample's genotype (DR2 ~ 0 at
 filtering on them would preferentially keep alt-carrying sites and bias every score upward.
 Main analysis: dosages, all reference-common variants. Sensitivity: additionally restrict to the sample max-GP >= 0.9.
 Reference: the 504 1000G EAS samples scored on the identical variant set. Output: results_v2/prs_imputed.tsv"""
-import json, os, pathlib, subprocess, numpy as np, pandas as pd
+import json, pathlib, subprocess, numpy as np, pandas as pd
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]; A = RESULTS/"ancestry"; FV = AUDIT/"prs_full"; O = RESULTS2; I = O/"imputed"; W = O/"prs"; W.mkdir(parents=True, exist_ok=True)
 P = str(pathlib.Path(PLINK2)); MAF_MIN = 0.01

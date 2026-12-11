@@ -49,7 +49,7 @@ cat <<'MSG'
 
 === now write work/report_text.yaml ===
 Copy example/report_text.yaml and rewrite every line for this sample. The scripts produce numbers;
-the conclusions are yours to write, under the rules in SKILL.md. Then:
+the conclusions are yours to write, under the rules in ../SKILL.md. Then:
 
     python3 scripts/31_html_report.py
 

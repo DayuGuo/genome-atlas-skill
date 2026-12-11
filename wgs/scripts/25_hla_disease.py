@@ -2,7 +2,6 @@
 """Disease and drug associations of the HLA types called by T1K, checked allele by allele."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
 import pandas as pd, re, json, os

@@ -1,56 +1,66 @@
 # Genome Atlas
 
-把一个人的基因数据变成一份**经过审计的、可复现的**中英双语单文件 HTML 报告。仓库里有两条流水线：
+把一个人自己的基因数据，变成一份**经过审计、可复现**的中英双语单文件 HTML 报告。
+仓库里是流水线代码；给 AI 用的说明只有**一份**，在根目录的 [`SKILL.md`](SKILL.md)。
 
-| | 输入 | 目录 | 示例报告 |
-|---|---|---|---|
-| **芯片版** | WeGene / 23andMe 风格导出，约 60 万位点、15 MB | [`array/`](array) | [看报告](https://dayuguo.github.io/genome-atlas-skill/array/example/report.html) |
-| **全基因组版** | FASTQ / BAM / CRAM，30× | [`wgs/`](wgs) | [看报告](https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html) |
+[English](README.en.md)
+
+## 先选路线
+
+| 你手里的文件 | 路线 | 代码 |
+|---|---|---|
+| WeGene / 23andMe 风格的文本（rsid、染色体、位置、基因型，GRCh37，大约 50–100 万个位点） | 芯片 | [`array/`](array) |
+| 30× 左右的 FASTQ，或已排序的 BAM / CRAM（GRCh37） | 全基因组 | [`wgs/`](wgs) |
+
+两条路线的约定不能混用。芯片上「没测到」不等于没有；全基因组必须先把可调用区域内的参考纯合写出来，再和参考人群比较。GRCh38 要先转到 GRCh37。这不是诊断工具，也不用来决定用药剂量。
+
+示例报告（同一位东亚样本，本人同意公开，已去掉姓名）：[芯片](https://dayuguo.github.io/genome-atlas-skill/array/example/report.html) · [全基因组](https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html)。只看格式，不要沿用结论。
 
 落地页：<https://dayuguo.github.io/genome-atlas-skill/>
 
-## 两者的关系
+## 安装
 
-同一套设计思路，不同的输入，**约定不通用**。芯片版的"没测到不等于没有"、子集评分的误差修正，在全基因组上是错的；
-全基因组版的可调用掩膜、坐标转换前先填参考纯合，在芯片上没有意义。各自的 `SKILL.md` 写清了适用与不适用。
+技能文件不内嵌代码。装好之后，agent 会按 `SKILL.md` 里的发布标签 `v1.0.0` 下载流水线再运行。个人数据和 `config.yaml` 只放在 `work/`，不会进 git。
 
-## 它们做什么
-
-**两者都有**：质控 · Y 与 mtDNA 单倍群 · 1000 Genomes 祖源主成分与投影 · ClinVar 交叉 · 纯合片段 ·
-多基因评分（同位点集给参考人群打分，百分位才有意义）· 中英双语单文件报告
-
-**只有全基因组版**：可调用掩膜 · 局部祖源与留出校准 · 古代 DNA 投影 · 星号等位基因药物基因组（含拷贝数）·
-HLA 分型与疾病/药物关联 · 结构变异与拷贝数 · 重复扩增 · 古老人类渗入片段 · 读段与统计相位 ·
-十四个血型系统 · KIR · 血液体细胞信号 · 96 类突变谱
-
-## 它们不做什么
-
-不做医学诊断，不给用药剂量，不推断性格、智力或族群归属。报告里每条读数都带证据等级（A/B/C/D）和限制说明；
-涉及用药的每一句都带"用药前经临床级检测确认"。
-
-## 快速开始
+**Claude Code**
 
 ```bash
-git clone https://github.com/DayuGuo/genome-atlas-skill.git
-cd genome-atlas-skill/array     # 或 cd genome-atlas-skill/wgs
-cp config.example.yaml config.yaml   # 填样本、性别、输入路径、参考人群
-# 按各自 README 与 SKILL.md 装工具、下参考数据，然后
-bash run_all.sh
+mkdir -p ~/.claude/skills/genome-atlas
+curl -fsSL -o ~/.claude/skills/genome-atlas/SKILL.md \
+  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.0/SKILL.md
 ```
 
-`config.yaml` 与 `work/` 都在 `.gitignore` 里。**个人数据只出现在 work/ 下，永远不进仓库。**
+然后说明文件是芯片导出还是 FASTQ/BAM/CRAM，并说「用 genome-atlas 分析这个文件」。
 
-## 给 AI agent 用
+**Codex** — 目录不同，文件相同：
 
-每个目录下的 `SKILL.md` 是给 agent 的完整契约：跑什么、按什么顺序、怎么写结论、哪些话不能写、踩过哪些坑。
-先读它，再动手。写结论的规则不是建议，是审计出来的硬约束。
+```bash
+mkdir -p ~/.agents/skills/genome-atlas
+curl -fsSL -o ~/.agents/skills/genome-atlas/SKILL.md \
+  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.0/SKILL.md
+```
 
-## 示例报告
+**已经克隆了本仓库**时，复制这一份即可，不必再下载：
 
-两份示例来自同一位东亚样本的真实数据，本人同意公开，报告中已去掉姓名、性别与检测日期。**只用来看格式和写法**，
-其中每条结论都属于那个样本，不要沿用。仓库不含任何原始数据。
+```bash
+mkdir -p ~/.claude/skills/genome-atlas
+cp SKILL.md ~/.claude/skills/genome-atlas/SKILL.md
+```
+
+Codex 把上面的目录换成 `~/.agents/skills/genome-atlas`。
+
+**不想装技能**：把 [`SKILL.md`](SKILL.md) 整份贴进对话。
+
+自己跑、不经过 agent：进入 [`array/`](array/README.md) 或 [`wgs/`](wgs/README.md)，按该目录的 README 复制 `config.example.yaml`、安装工具，再执行 `bash run_all.sh`。参考数据大约 45 GB（芯片）或 60 GB（全基因组）。
+
+## 它做什么、不做什么
+
+两者都有：质控、Y 与 mtDNA 单倍群、1000 Genomes 祖源主成分、ClinVar、纯合片段、多基因评分、中英双语单文件报告。
+
+只有全基因组：可调用掩膜、局部祖源与留出校准、古代 DNA 投影、星号等位基因与拷贝数、HLA、结构变异、相位、血型、KIR、体细胞信号、96 类突变谱。
+
+不推断性格、智力或族群归属。每条读数带证据等级（A/B/C/D）。涉及用药的句子都要写「用药前经临床级检测确认」。
 
 ## 许可
 
-代码 MIT。两个 `templates/` 沿用 [Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts)
-的报告版式，按 PolyForm Noncommercial 授权。参考数据各有引用要求，见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+代码 MIT。两个 `templates/` 沿用 [Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts) 的报告版式，PolyForm Noncommercial。参考数据的引用要求见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

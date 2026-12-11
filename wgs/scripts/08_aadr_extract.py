@@ -5,7 +5,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import os, sys, io, subprocess, numpy as np, pandas as pd
+import os, io, subprocess, numpy as np, pandas as pd
 P=str(P); A=str(pathlib.Path(AADR).parent); W=f"{P}/wgs/11_aadr"; os.makedirs(W,exist_ok=True)
 PREF=f"{A}/v66.p1_HO.aadr.patch.PUB"
 ind=pd.read_csv(f"{PREF}.ind",sep=r"\s+",header=None,names=["iid","sex","pop"])

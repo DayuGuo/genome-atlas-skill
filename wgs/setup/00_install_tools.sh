@@ -21,7 +21,9 @@ if [ ! -x "$TOOLS/plink2" ]; then
     curl -sSL -o /tmp/p2.zip https://s3.amazonaws.com/plink2-assets/alpha6/plink2_linux_x86_64_20241222.zip
     unzip -o -q /tmp/p2.zip -d "$TOOLS" && chmod +x "$TOOLS/plink2"
   else
-    echo "plink2 has no aarch64 build: run setup/00b_build_plink2_arm64.sh"
+    echo "plink2 has no aarch64 build. From the wgs directory run: bash setup/00b_build_plink2_arm64.sh" >&2
+    echo "Then re-run setup/00_install_tools.sh so the remaining tools install." >&2
+    exit 1
   fi
 fi
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Summarise the PCA projection: global placement and East-Asian-only PCA, with plots."""
-import pathlib, subprocess, numpy as np, pandas as pd
+import pathlib, subprocess, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]; W = RESULTS/"ancestry"; P = pathlib.Path(PLINK2)

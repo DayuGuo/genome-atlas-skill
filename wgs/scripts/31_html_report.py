@@ -4,7 +4,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import json, pathlib, re
+import json, re
 P = P; S = pathlib.Path(__file__).resolve().parents[1]/"templates"
 D = json.load(open(P/"wgs"/"report_data.json"))
 OUT = REPORT/"report.html"; OUT.parent.mkdir(parents=True, exist_ok=True)

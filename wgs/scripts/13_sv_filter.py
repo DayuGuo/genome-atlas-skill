@@ -5,7 +5,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, gzip, io, collections, bisect, os
+import subprocess, gzip, io, collections
 import pandas as pd, numpy as np
 PROJ = str(P); W = f"{PROJ}/wgs/08_sv"; MEAN_DP = 28.88
 q = subprocess.run(["bcftools", "query", "-i", 'FILTER="PASS" && GT="alt"', "-f",

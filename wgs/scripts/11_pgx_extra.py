@@ -2,7 +2,6 @@
 """PharmGKB-style extra drug-gene variants that PharmCAT does not call, read straight from the WGS."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
 import subprocess, pandas as pd

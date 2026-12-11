@@ -4,7 +4,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import pandas as pd, numpy as np, requests, time, json, os
+import pandas as pd, requests, time, json, os
 W = f"{P}/wgs/05_clinvar"; CACHE = f"{W}/gnomad_cache.json"
 cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
 Q = "{ variant(variantId: \"%s\", dataset: gnomad_r2_1) { exome { ac an populations { id ac an } } genome { ac an populations { id ac an } } } }"

@@ -2,10 +2,9 @@
 """Blood-derived somatic signals: mtDNA copy number, mosaic loss of Y (mLOY), CHIP hotspot pileups and low-VAF coding variants in CHIP genes."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, io, re, pandas as pd, numpy as np
+import subprocess, re, pandas as pd, numpy as np
 P=str(P); W=f"{P}/wgs/13_somatic"; CRAM=f"{P}/wgs/00_input/{SAMPLE}.cram"; REF=FASTA
 AUTO=28.88
 out=[]

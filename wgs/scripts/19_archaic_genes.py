@@ -2,10 +2,9 @@
 """Which genes the carried archaic segments cover, and how that compares with a matched random expectation."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, io, os, random, collections
+import subprocess, os, random
 import pandas as pd, numpy as np
 P=str(P); W=f"{P}/wgs/15_archaic"
 GENES=f"{W}/genes.bed"

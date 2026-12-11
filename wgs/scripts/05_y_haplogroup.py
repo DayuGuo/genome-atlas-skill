@@ -6,7 +6,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import json, csv, subprocess, collections, os, sys
+import json, csv, subprocess, collections, os
 import pandas as pd
 P = str(P); W = f"{P}/wgs/03_haplo"; CRAM = f"{P}/wgs/00_input/{SAMPLE}.cram"; REF = FASTA
 # 1. SNP index: name -> (pos, anc, der)

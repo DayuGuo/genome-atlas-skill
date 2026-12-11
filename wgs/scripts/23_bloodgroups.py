@@ -3,10 +3,9 @@
 coordinate is taken on trust; genotypes come from {NAME_EN}'s normalised VCF plus the callable mask."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, io, os, bisect, collections, pandas as pd, pysam
+import subprocess, os, bisect, collections, pandas as pd, pysam
 P=str(P); V=f"{P}/wgs/00_input/{SAMPLE}.norm.vcf.gz"; W=f"{P}/wgs/16_panels"; os.makedirs(W,exist_ok=True)
 PANEL = pathlib.Path(__file__).resolve().parents[1] / "panel" / "blood_groups.tsv"
 MARK = [(r.system, r.rsid, r.variant, r.meaning) for r in pd.read_csv(PANEL, sep="\t").fillna("").itertuples()]

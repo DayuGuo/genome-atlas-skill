@@ -2,7 +2,6 @@
 """The classic 'personality gene' variants, read straight from the WGS, with what the evidence actually supports."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
 import subprocess, pandas as pd, os

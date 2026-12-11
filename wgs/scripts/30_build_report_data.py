@@ -2,10 +2,9 @@
 """Assemble wgs/report_data.json from phase-5 outputs. Every number in report_v3.html comes from here."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import json, re, subprocess, pathlib, collections
+import json, re, subprocess
 import pandas as pd, numpy as np
 W = P/"wgs"; D = {}
 _ch = pd.read_csv(pathlib.Path(__file__).resolve().parents[1]/"panel"/"chrom_grch37.tsv", sep="\t", dtype={"chrom": str})
@@ -94,7 +93,6 @@ D["roh_stats"] = {"n": len(roh), "total_mb": round(sum(int(r[3]) for r in roh)/1
 D["blood"] = {"abo": "A (A102/A102)", "rhd": "D+"}
 D["versions"] = {"yfull": "14.05.0", "phylotree": "17.2", "pharmcat": "3.4.0", "clinvar": "2026-09-05", "gnomad": "v2.1.1", "delly": "1.7.2", "eh": "5.0.0", "t1k": "1.0.10", "cyrius": "1.1.1", "bcftools": "1.22", "beagle": "5.4"}
 # ---- HLA disease associations, archaic gene families, behaviour scores, candidate genes
-import json as _j
 hd = W/"19_hla_disease/hla_disease.tsv"
 if hd.exists(): D["hla_disease"] = pd.read_csv(hd, sep="\t").fillna("").to_dict("records")
 gf = W/"15_archaic/gene_families.tsv"

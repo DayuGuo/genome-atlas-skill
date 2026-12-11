@@ -5,7 +5,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import json, os, pathlib, subprocess, numpy as np, pandas as pd
+import json, subprocess, numpy as np, pandas as pd
 ROOT = P; FV = pathlib.Path(PRS_REF).parent; W = ROOT/"wgs"/"07_prs"; W.mkdir(parents=True, exist_ok=True)
 PLINK = PLINK2; MAF_MIN = 0.01
 def run(*a):

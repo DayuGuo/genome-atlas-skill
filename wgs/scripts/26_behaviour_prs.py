@@ -3,10 +3,9 @@
 transferability gap is visible. Same machinery as the disease PRS: EAS MAF>=0.01, 504 1000G East Asians as reference."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import gzip, io, json, os, pathlib, subprocess, urllib.request
+import subprocess, urllib.request
 import numpy as np, pandas as pd
 ROOT = P; D=PGS; FV=ROOT/"data/ref/prs"; W=ROOT/"wgs/20_behaviour"
 W.mkdir(parents=True,exist_ok=True); P=str(ROOT/"tools/plink2"); MAF=0.01

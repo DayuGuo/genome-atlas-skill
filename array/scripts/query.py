@@ -7,7 +7,7 @@
   python3 scripts/query.py sql "select chrom,count(*) from snp where is_het group by chrom"
 Add --raw to skip the Ensembl call.
 """
-import sys, json, pathlib, requests, duckdb, pandas as pd
+import sys, pathlib, requests, duckdb, pandas as pd
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 con = duckdb.connect(str(DATA/"genome.duckdb"), read_only=True)

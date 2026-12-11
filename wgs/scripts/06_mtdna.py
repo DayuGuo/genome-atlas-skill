@@ -5,7 +5,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import os, subprocess, pandas as pd, numpy as np
+import os, subprocess, pandas as pd
 PROJ = str(P); W = f"{PROJ}/wgs/03_haplo"; os.makedirs(W, exist_ok=True)
 rows = []
 for line in open(f"{W}/mt_pileup_ad.tsv"):
