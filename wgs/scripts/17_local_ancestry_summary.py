@@ -4,7 +4,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import glob, gzip, io, os, subprocess, pandas as pd, numpy as np
+import glob, io, subprocess, pandas as pd, numpy as np
 P=str(P); W=f"{P}/wgs/12_localanc"
 ANC=["European","SouthEA","SouthAsian","NorthEA"]
 segs=[]; tot=np.zeros(len(ANC)); n_mark=0

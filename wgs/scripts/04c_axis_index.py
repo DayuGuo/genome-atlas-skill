@@ -4,7 +4,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, io, os, pandas as pd, numpy as np
+import subprocess, os, pandas as pd
 P=str(P); W=f"{P}/wgs/04_ancestry"; O=f"{P}/wgs/18_ns"; os.makedirs(O,exist_ok=True)
 wts=pd.read_csv(f"{W}/eas.pca.eigenvec.allele",sep="\t",dtype={"#CHROM":str})
 wts.columns=["chrom","id","ref","alt","a1"]+[f"PC{i}" for i in range(1,11)]

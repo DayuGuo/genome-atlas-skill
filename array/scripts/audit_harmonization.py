@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Audit: raw QC, allele harmonization vs 1000G (GRCh37) and HGDP (GRCh38 via liftover), ClinVar allele consistency."""
-import pathlib, pandas as pd, numpy as np, gzip, re, json
+import pathlib, pandas as pd, numpy as np, gzip, json
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]; AU = AUDIT; AU.mkdir(exist_ok=True)
 raw = pd.read_csv(RAW, sep="\t", comment="#", header=None, names=["rsid","chrom","pos","genotype"], dtype={"chrom":str})

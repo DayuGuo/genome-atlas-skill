@@ -2,9 +2,9 @@
 
 [English](README.en.md)
 
-把一份消费级基因检测导出文件（WeGene / 23andMe 格式，GRCh37）变成一份**经审计、可复现、中英双语**的单文件 HTML 报告。为 Claude Code、Codex 等 AI 编程工具设计：`SKILL.md` 告诉工具怎么跑、怎么写结论、哪些话不能说。
+这是芯片路线的手工说明。你手里应是一份文本表（位点编号、染色体、位置、基因型，GRCh37）。跑完得到一份浏览器能打开的中英双语报告。安装助手请用仓库根目录的 [`../README.md`](../README.md)，不要把本目录当成第二份技能。
 
-示例报告：**https://dayuguo.github.io/genome-atlas-skill/**（在线预览；源文件 [`example/report.html`](example/report.html)，一位东亚样本，经本人同意公开，已去掉姓名与性别）。
+示例报告：**https://dayuguo.github.io/genome-atlas-skill/array/example/report.html**（在线预览；源文件 [`example/report.html`](example/report.html)，一位东亚样本，经本人同意公开，已去掉姓名与性别）。
 
 ## 它做什么
 
@@ -21,16 +21,19 @@
 
 ## 快速开始
 
+在**本目录**（`array/`）下操作。`config.example.yaml` 在这里，不在仓库根目录。
+
 ```bash
-git clone <this repo> && cd genome-atlas-skill
+git clone https://github.com/DayuGuo/genome-atlas-skill.git
+cd genome-atlas-skill/array
 cp config.example.yaml config.yaml   # 填写样本 ID、显示名、性别、输入文件路径
 pip install -r requirements.txt
 bash setup/download_references.sh    # ≈45 GB；plink2 x86_64 自行下载，ARM64 见 setup/build_plink2_arm64.sh
-bash run_all.sh                      # 跑到第 19 步停下，等你写 work/report_text.yaml
+bash run_all.sh                      # 写文案前停下，等你写 work/report_text.yaml
 python3 scripts/18_html_report_v2.py
 ```
 
-用 AI 工具时：把本仓库作为 skill 加载（Claude Code：放入 `.claude/skills/genome-atlas/`；Codex：按其 skills 目录约定），然后说"用 genome-atlas 分析我的 xxx.txt"。工具会按 `SKILL.md` 执行并撰写文案。
+用 AI 工具时不要把本目录装成单独的 skill。唯一的技能文件是仓库根目录的 [`../SKILL.md`](../SKILL.md)：复制到 `~/.claude/skills/genome-atlas/SKILL.md`（Claude Code）或 `~/.agents/skills/genome-atlas/SKILL.md`（Codex），也可以整份贴进对话。
 
 ## 必读的规则
 
@@ -40,12 +43,12 @@ python3 scripts/18_html_report_v2.py
 - PRS 只报填补后结果并附实测误差；百分位相对于 1000G 的参考人群。
 - 行为、认知、运动、长寿类位点只能写"部分研究提过，个人看不出"。
 
-细则见 `SKILL.md`、`docs/EVIDENCE_LEVELS.md`、`docs/AUDIT_CHECKLIST.md`；方法学见 `docs/METHODS.md`。
+细则见 [`../SKILL.md`](../SKILL.md)、`docs/EVIDENCE_LEVELS.md`、`docs/AUDIT_CHECKLIST.md`；方法学见 `docs/METHODS.md`。
 
 ## 目录
 
 ```
-SKILL.md                 给 AI 工具的操作规范（先读这个）
+../SKILL.md              唯一的 agent 技能（本目录的 SKILL.md 只是指向它）
 config.example.yaml      配置模板
 run_all.sh               一键流水线
 scripts/                 01–18 分析脚本 + audit_* 审计脚本 + query.py 交互查询
@@ -58,6 +61,6 @@ example/                 示例报告与示例文案
 
 ## 许可
 
-代码 MIT。`templates/` 改编自 [Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts)，沿用其 PolyForm Noncommercial 1.0.0 许可（见 `THIRD_PARTY_NOTICES.md`）。参考数据与工具各有许可，不在本仓库内分发。
+代码 MIT。`templates/` 改编自 [Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts)，沿用其 PolyForm Noncommercial 1.0.0 许可（见 [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)）。参考数据与工具各有许可，不在本仓库内分发。
 
 本项目仅供研究、教育与个人探索，不构成医学诊断或用药建议。

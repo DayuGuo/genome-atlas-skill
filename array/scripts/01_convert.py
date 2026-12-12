@@ -7,7 +7,7 @@ Outputs (all under results/ or data/):
   data/genome.23andme.txt    23andMe-style text (rsid, chrom, pos, genotype) for third-party tools
   results/summary_basic.tsv  per-chromosome counts, missingness, heterozygosity
 """
-import sys, pathlib
+import pathlib
 import pandas as pd, duckdb
 
 from config import *

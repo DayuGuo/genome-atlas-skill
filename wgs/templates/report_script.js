@@ -18,12 +18,13 @@ const foot=(s,c,w,y,txt_)=>txt(s,{x:w/2,y,'text-anchor':'middle','font-size':7,'
 const reveal=(id,fn)=>{CH[id]=fn;const n=document.getElementById(id);n.style.cursor='pointer';n.addEventListener('click',()=>{n.innerHTML='';fn(n,C())})};
 const K=D.kpi;
 F.depth=K.depth_auto; F.x=K.depth_x; F.y=K.depth_y; F.mt=fmt(K.depth_mt); F.callable=K.callable_gb; F.pass=fmt(K.pass_records); F.snv=fmt(K.snv); F.indel=fmt(K.indel); F.titv=K.titv;
-F.cmp=fmt(D.chip.compared); F.nocall=D.chip.nocall; F.nonp=D.chip.nocall_nopass; F.indel_n=D.chip.in_deletion;
+const _chip=D.chip||{};
+F.cmp=_chip.compared==null?'—':fmt(_chip.compared); F.nocall=_chip.nocall==null?'—':_chip.nocall; F.nonp=_chip.nocall_nopass==null?'—':_chip.nocall_nopass; F.indel_n=_chip.in_deletion==null?'—':_chip.in_deletion;
 F.ng=fmt(D.anc.n_global); F.ne=fmt(D.anc.n_eas); F.knn=Object.entries(D.knn_eas).map(([k,v])=>`${k} ${v}`).join(' · '); F.knng=Object.entries(D.knn_global).map(([k,v])=>`${k} ${v}`).join(' · ');
 F.near=Object.keys(D.near_eas)[0]; F.nearg=Object.entries(D.near_global).slice(0,2).map(([k,v])=>`${k} ${v}`).join(' ≈ ');
 F.cvn=fmt(D.clinvar_total); F.cvd=D.clinvar_date; F.lof=D.lof.all; F.lofr=D.lof.rare; F.lofh=D.lof.rare_hom;
-F.rho_i=D.prs_rho.imputed; F.rho_s=D.prs_rho.subset; F.sv=fmt(D.sv_total); F.rohn=D.roh_stats.n; F.rohmb=D.roh_stats.total_mb; F.rohmax=D.roh_stats.max_mb;
-F.yterm=D.y_terminal; F.yformed=fmt(D.ypath[D.ypath.length-1].formed); F.mthg=D.mt.hg; F.mtq=D.mt.quality; F.mtn=D.mt.found.length; F.mtp=D.mt.private.length;
+F.rho_i=(D.prs_rho&&D.prs_rho.imputed!=null)?D.prs_rho.imputed:'—'; F.rho_s=(D.prs_rho&&D.prs_rho.subset!=null)?D.prs_rho.subset:'—'; F.sv=fmt(D.sv_total); F.rohn=D.roh_stats.n; F.rohmb=D.roh_stats.total_mb; F.rohmax=D.roh_stats.max_mb;
+F.yterm=(D.ypath&&D.ypath.length)?D.y_terminal:(zh()?'未评估':'not assessed'); F.yformed=(D.ypath&&D.ypath.length)?fmt(D.ypath[D.ypath.length-1].formed):'—'; F.mthg=D.mt.hg; F.mtq=D.mt.quality; F.mtn=D.mt.found.length; F.mtp=D.mt.private.length;
 
 const renderAll=()=>{document.documentElement.setAttribute('lang',LANG==='zh'?'zh-Hans':'en');
   document.querySelectorAll('[data-i18n]').forEach(e=>{e.innerHTML=t(e.getAttribute('data-i18n'))});
@@ -61,25 +62,27 @@ reveal('chromdepth',(s,c)=>{
     txt(s,{x:px+(r.chrom==='MT'?0:bw2)+5,y:y+3,'font-size':7.5,'font-weight':800,fill:c.muted},r.chrom==='MT'?fmt(r.n_pass)+(zh()?' 个':''):fmt(r.n_pass));
   });
   [0,10,20,30,40].forEach(v=>{const x=x0+W1*v/40,yb=top+rows.length*rh+8;el(s,'line',{x1:x,y1:yb,x2:x,y2:yb+4,stroke:c.faint,'stroke-width':.8});txt(s,{x,y:yb+13,'text-anchor':'middle','font-size':7,fill:c.faint},v+'×')});
-  foot(s,c,900,348,zh()?'X 约为常染色体一半、Y 更低：男性 · 线粒体 4,850× 超出刻度':'X about half of autosomes, Y lower: male · mitochondria 4,850× off scale');
+  foot(s,c,900,348,zh()?`线粒体深度 ${D.kpi.depth_mt}×`:`mitochondrial depth ${D.kpi.depth_mt}×`);
 });
 
 
 /* ── 01 Y chain (YFull, from O-F438 down) ── */
 reveal('ychain',(s,c)=>{
-  const P=D.ypath, n=P.length, x0=40, x1=490, y=100;
+  const P=D.ypath||[], n=P.length, x0=40, x1=490, y=100;
+  if(!n){ txt(s,{x:x0,y:140,'font-size':16,'font-weight':700,fill:c.ink},zh()?'Y 单倍群未评估':'Y haplogroup not assessed'); return; }
   el(s,'line',{x1:x0,y1:y,x2:x1,y2:y,stroke:c.ink,'stroke-width':1,class:'draw'});
-  P.forEach((p,i)=>{const x=x0+(x1-x0)*i/(n-1), r=4+Math.sqrt(p.der)*3, last=i===n-1;
+  P.forEach((p,i)=>{const x=n===1?(x0+x1)/2:x0+(x1-x0)*i/(n-1), r=4+Math.sqrt(p.der||0)*3, last=i===n-1;
     const cir=el(s,'circle',{cx:x,cy:y,r,fill:last?c.hero:c.data,stroke:c.bg,'stroke-width':1.5,class:'pop'}); cir.style.animationDelay=(i*110)+'ms'; tip(cir,`${p.snp} · ${p.der} derived / ${p.anc} ancestral · formed ${fmt(p.formed)} ybp`);
-    txt(s,{x,y:y-r-10,'text-anchor':'middle','font-size':last?11:9.5,'font-weight':last?800:700,fill:c.ink,...NUM},p.snp.replace('O-',''));
+    txt(s,{x,y:y-r-10,'text-anchor':'middle','font-size':last?11:9.5,'font-weight':last?800:700,fill:c.ink,...NUM},p.snp);
     txt(s,{x,y:y+r+14,'text-anchor':'middle','font-size':7,'font-weight':600,fill:c.muted},p.der+(zh()?' 位点':' SNP'));
     txt(s,{x,y:y+r+25,'text-anchor':'middle','font-size':7,fill:c.faint},'~'+fmt(p.formed)+(zh()?' 年前':' ybp'));
   });
-  txt(s,{x:x0,y:y+80,'font-size':8,'font-weight':600,fill:c.muted},zh()?'上游（ISOGG 树，第一轮已确认）：O-M122 → M324 → P201 → P164 → M134 → M117 → F8 → F438':'Upstream (ISOGG tree, round 1): O-M122 → M324 → P201 → P164 → M134 → M117 → F8 → F438');
-  txt(s,{x:x0,y:y+96,'font-size':8,'font-weight':600,fill:c.muted},zh()?'每级兄弟支系全部祖先态（CTS12122 0/8、F316 0/16、Y277267 0/3、F15823 0/1）':'Sister branches all ancestral at every step (CTS12122 0/8, F316 0/16, Y277267 0/3, F15823 0/1)');
-  txt(s,{x:x0,y:y+130,'font-size':24,'font-weight':700,fill:c.ink,...NUM},D.y_terminal);
-  txt(s,{x:x0+150,y:y+130,'font-size':9,'font-weight':600,fill:c.muted},'YFull '+D.versions.yfull+(zh()?' · 叶节点':' · leaf branch'));
-  txt(s,{x:x0,y:y+150,'font-size':8,'font-weight':600,fill:c.muted},(zh()?'23 个定义位点深度 9–26×，全部衍生态，零祖先态':'23 defining SNPs at 9–26× depth, all derived, none ancestral'));
+  const up=(D.y_upstream||[]).map(x=>x.snp).join(' → ');
+  if(up) txt(s,{x:x0,y:y+80,'font-size':8,'font-weight':600,fill:c.muted},(zh()?'上游：':'Upstream: ')+up);
+  const last=P[n-1];
+  txt(s,{x:x0,y:y+130,'font-size':24,'font-weight':700,fill:c.ink,...NUM},D.y_terminal||last.snp);
+  txt(s,{x:x0+150,y:y+130,'font-size':9,'font-weight':600,fill:c.muted},'YFull '+(D.versions.yfull||'')+(zh()?' · 叶节点':' · leaf branch'));
+  txt(s,{x:x0,y:y+150,'font-size':8,'font-weight':600,fill:c.muted},(zh()?`${last.der} 个衍生态位点，${last.anc} 个祖先态`:`${last.der} derived sites, ${last.anc} ancestral`));
   foot(s,c,520,296,zh()?'圆面积 = 该级衍生态位点数 · 最深色 = 终端支系 · 年代为 YFull 估计':'circle area = derived sites at that step · darkest = terminal · dates are YFull estimates');
 });
 
@@ -95,13 +98,17 @@ reveal('mtstrip',(s,c)=>{
     el(s,'line',{x1:x,y1:y,x2:x,y2:y+ln*.55,stroke:c.faint,'stroke-width':.7});
     const d=el(s,'circle',{cx:x,cy:y+ln*.55,r:3.2,fill:isP?c.bg:c.data,stroke:isP?c.ink:c.data,'stroke-width':1,class:'pop'}); d.style.animationDelay=(i*20)+'ms'; tip(d,v+(isP?(zh()?' · 私有':' · private'):(zh()?' · 定义位点':' · defining')));
   });
-  const hx=x0+(x1-x0)*16093/L; el(s,'path',{d:`M${hx-5} ${y+34} L${hx} ${y+27} L${hx+5} ${y+34} Z`,fill:c.hero}); txt(s,{x:hx,y:y+45,'text-anchor':'middle','font-size':7,'font-weight':700,fill:c.ink},'16093C 90%');
+  const hets=(D.mt_het||[]).filter(h=>h && h.af!=null);
+  if(hets.length){ const top=hets.slice().sort((a,b)=>b.af-a.af)[0]; const hx=x0+(x1-x0)*Number(top.pos)/L;
+    el(s,'path',{d:`M${hx-5} ${y+34} L${hx} ${y+27} L${hx+5} ${y+34} Z`,fill:c.hero});
+    txt(s,{x:hx,y:y+45,'text-anchor':'middle','font-size':7,'font-weight':700,fill:c.ink},`${top.pos}${top.alt||''} ${Math.round(top.af*100)}%`); }
   txt(s,{x:x0,y:y+80,'font-size':22,'font-weight':700,fill:c.ink,...NUM},D.mt.hg);
-  txt(s,{x:x0+80,y:y+80,'font-size':10,'font-weight':600,fill:c.muted},'PhyloTree '+D.versions.phylotree+' · '+D.mt.found.length+(zh()?' 个定义位点命中 · 质量 ':' defining sites · quality ')+D.mt.quality);
-  const lines=zh()?['未命中的支系定义位点：'+D.mt.notfound.join('、'),'私有变异（'+D.mt.private.length+'）：'+D.mt.private.join(' '),'异质性：只有 m.16093T>C（90%，已知高变热点）；m.310/3107 为参考序列伪影']:
-    ['Defining sites not found: '+D.mt.notfound.join(', '),'Private ('+D.mt.private.length+'): '+D.mt.private.join(' '),'Heteroplasmy: only m.16093T>C (90%, a known hypervariable site); m.310/3107 are reference artefacts'];
+  txt(s,{x:x0+80,y:y+80,'font-size':10,'font-weight':600,fill:c.muted},'PhyloTree '+(D.versions.phylotree||'')+' · '+D.mt.found.length+(zh()?' 个定义位点命中 · 质量 ':' defining sites · quality ')+D.mt.quality);
+  const hetTxt=hets.length?hets.slice(0,4).map(h=>`m.${h.pos}${h.ref}>${h.alt} ${Math.round(h.af*100)}%`).join(zh()?'；':'; '):(zh()?'未报告达到阈值的异质性':'no heteroplasmy above the reporting threshold');
+  const lines=zh()?['未命中的支系定义位点：'+(D.mt.notfound||[]).join('、'),'私有变异（'+D.mt.private.length+'）：'+D.mt.private.join(' '),'异质性：'+hetTxt]:
+    ['Defining sites not found: '+(D.mt.notfound||[]).join(', '),'Private ('+D.mt.private.length+'): '+D.mt.private.join(' '),'Heteroplasmy: '+hetTxt];
   lines.forEach((tx,i)=>txt(s,{x:x0,y:y+104+i*14,'font-size':7.8,'font-weight':500,fill:c.muted},tx));
-  foot(s,c,400,296,zh()?'实心 = 支系定义位点 · 空心 = 私有变异 · 三角 = 异质性位点 · 4,850× 深度':'filled = branch-defining · hollow = private · triangle = heteroplasmic · 4,850× depth');
+  foot(s,c,400,296,zh()?`实心 = 支系定义位点 · 空心 = 私有变异 · 三角 = 异质性位点 · 线粒体深度 ${D.kpi.depth_mt}×`:`filled = branch-defining · hollow = private · triangle = heteroplasmic · mitochondrial depth ${D.kpi.depth_mt}×`);
 });
 
 /* ── 02 scatter ── */
@@ -207,31 +214,47 @@ reveal('roh',(s,c)=>{
   foot(s,c,900,296,zh()?'深色段 = ≥1.5 Mb 的纯合区 · 浅色 = 1–1.5 Mb · 小刻度 = 着丝粒 · 跨着丝粒/端粒的伪影段已剔除':'dark = homozygous run ≥1.5 Mb · light = 1–1.5 Mb · tick = centromere · segments spanning centromeres/telomeres removed');
 });
 function renderMisc(){
-  const items=zh()?[['SMN1 / SMN2',`${D.smn.SMN1} / ${D.smn.SMN2} 份 · 非 SMA 携带者`],['线粒体异质性','m.16093T>C 90%'],['结构变异总数',`${fmt(D.sv_total)}（DEL ${fmt(D.sv_counts.DEL)} · DUP ${D.sv_counts.DUP} · INV ${D.sv_counts.INV}）`],['罕见功能丧失变异',`${D.lof.rare} 个 · 纯合 ${D.lof.rare_hom} 个均在重复区`],['X 染色体','PAR 重调后 6,919 个杂合位点'],['近亲检查',`ROH ≥1 Mb ${D.roh_stats.n} 段 · 合计 ${D.roh_stats.total_mb} Mb · 无 >5 Mb`]]:
-    [['SMN1 / SMN2',`${D.smn.SMN1} / ${D.smn.SMN2} copies · not an SMA carrier`],['mt heteroplasmy','m.16093T>C 90%'],['Structural variants',`${fmt(D.sv_total)} (DEL ${fmt(D.sv_counts.DEL)} · DUP ${D.sv_counts.DUP} · INV ${D.sv_counts.INV})`],['Rare loss-of-function',`${D.lof.rare} · ${D.lof.rare_hom} homozygous, all in repeats`],['X chromosome','6,919 heterozygous PAR sites after re-calling'],['Relatedness',`${D.roh_stats.n} ROH ≥1 Mb · ${D.roh_stats.total_mb} Mb total · none >5 Mb`]];
+  const smn=D.smn||{};
+  const smnTxt = smn.status!=='called' ? (zh()?'未评估':'not assessed')
+    : (smn.sma ? (zh()?`SMN1 ${smn.SMN1} 份（工具标为 SMA 模式，需临床确认）`:`SMN1 ${smn.SMN1} (tool labels the SMA pattern; confirm clinically)`)
+    : (smn.carrier ? (zh()?`SMN1 ${smn.SMN1} / SMN2 ${smn.SMN2} 份（携带者模式，需临床确认）`:`SMN1 ${smn.SMN1} / SMN2 ${smn.SMN2} (carrier pattern; confirm clinically)`)
+    : `SMN1 ${smn.SMN1} / SMN2 ${smn.SMN2}`));
+  const hetTop=(D.mt_het||[]).filter(h=>h&&h.af!=null).sort((a,b)=>b.af-a.af)[0];
+  const hetTxt=hetTop?`m.${hetTop.pos}${hetTop.ref}>${hetTop.alt} ${Math.round(hetTop.af*100)}%`:(zh()?'未报告':'not reported');
+  const sv=D.sv_counts||{};
+  const xRatio=D.somatic&&D.somatic.X_depth_ratio!=null?D.somatic.X_depth_ratio:(zh()?'未评估':'not assessed');
+  const gt5=D.roh_stats.n_gt5==null?'—':D.roh_stats.n_gt5;
+  const items=zh()?[['SMN1 / SMN2',smnTxt],['线粒体异质性',hetTxt],['结构变异总数',`${fmt(D.sv_total)}（DEL ${fmt(sv.DEL||0)} · DUP ${sv.DUP||0} · INV ${sv.INV||0}）`],['罕见功能丧失变异',`${D.lof.rare} 个 · 纯合 ${D.lof.rare_hom} 个`],['X 染色体',`深度比 ${xRatio}`],['近亲检查',`ROH ≥1 Mb ${D.roh_stats.n} 段 · 合计 ${D.roh_stats.total_mb} Mb · >5 Mb ${gt5} 段`]]:
+    [['SMN1 / SMN2',smnTxt],['mt heteroplasmy',hetTxt],['Structural variants',`${fmt(D.sv_total)} (DEL ${fmt(sv.DEL||0)} · DUP ${sv.DUP||0} · INV ${sv.INV||0})`],['Rare loss-of-function',`${D.lof.rare} · ${D.lof.rare_hom} homozygous`],['X chromosome',`depth ratio ${xRatio}`],['Relatedness',`${D.roh_stats.n} ROH ≥1 Mb · ${D.roh_stats.total_mb} Mb total · ${gt5} longer than 5 Mb`]];
   document.getElementById('misc').innerHTML=items.map(([k,v])=>`<div><div class="k">${k}</div><div class="v" style="font-size:12px">${v}</div></div>`).join('');
 }
 
 /* ══════════ deep-dive additions (phase 6) ══════════ */
 const AC=()=>({n:V('--ancn'),s:V('--ancs'),a:V('--arch')});
 const CHR22=[...Array(22)].map((_,i)=>String(i+1));
-const calCHB=D.la_calib.find(x=>x.pop==='CHB'), calCHS=D.la_calib.find(x=>x.pop==='CHS');
+const calCHB=(D.la_calib||[]).find(x=>x.pop==='CHB'), calCHS=(D.la_calib||[]).find(x=>x.pop==='CHS');
 const CALCH=['1','2','6','22'];
+const _laRow=c=> (D.la_per_chrom||[]).find(x=>String(x.chrom)===c);
 const calLen=CALCH.reduce((a,c)=>a+D.chrlen[c],0);
-const dayuCal=CALCH.reduce((a,c)=>a+D.la_per_chrom.find(x=>String(x.chrom)===c).NorthEA*D.chrlen[c],0)/calLen;
-F.north=(D.la_global.NorthEA*100).toFixed(1);
-F.south=(D.la_global.SouthEA*100).toFixed(1);
-F.noise=((D.la_global.European+D.la_global.SouthAsian)*100).toFixed(1);
-F.chb=(calCHB.north_mean*100).toFixed(0); F.chs=(calCHS.north_mean*100).toFixed(0);
-F.dayucal=(dayuCal*100).toFixed(1);
-F.sdchb=((dayuCal-calCHB.north_mean)/calCHB.north_sd).toFixed(1);
-F.archmb=D.archaic_summary.span_mb; F.neamb=D.archaic_summary.neanderthal_mb; F.denmb=D.archaic_summary.denisovan_mb;
-F.archn=D.archaic_summary.merged; F.archpct=(D.archaic_summary.span_mb/2875*100).toFixed(1);
-F.phhet=fmt(D.phase.het); F.phased=fmt(D.phase.phased); F.phpct=(D.phase.phased/D.phase.het*100).toFixed(1);
-F.n50=(D.phase.n50_kb/1000).toFixed(1); F.blocks=fmt(D.phase.blocks);
-F.mtcn=D.somatic.mtDNA_copies_per_cell; F.ydr=D.somatic.Y_depth_ratio; F.telk7=fmt(D.telomere.k7);
-F.snvn=fmt(D.spectrum.reduce((a,b)=>a+b.n,0));
-F.cpg=(D.spectrum.filter(x=>/\[C>T\]G/.test(x.ctx)).reduce((a,b)=>a+b.frac,0)*100).toFixed(1);
+const dayuCal=CALCH.every(_laRow)?CALCH.reduce((a,c)=>a+_laRow(c).NorthEA*D.chrlen[c],0)/calLen:null;
+const _pct=v=> (D.la_global&&D.la_global[v]!=null)?(D.la_global[v]*100).toFixed(1):'—';
+F.north=_pct('NorthEA');
+F.south=_pct('SouthEA');
+F.noise=(D.la_global&&D.la_global.European!=null&&D.la_global.SouthAsian!=null)?((D.la_global.European+D.la_global.SouthAsian)*100).toFixed(1):'—';
+F.chb=calCHB?(calCHB.north_mean*100).toFixed(0):'—'; F.chs=calCHS?(calCHS.north_mean*100).toFixed(0):'—';
+F.dayucal=dayuCal==null?'—':(dayuCal*100).toFixed(1);
+F.sdchb=(dayuCal!=null&&calCHB&&calCHB.north_sd)?((dayuCal-calCHB.north_mean)/calCHB.north_sd).toFixed(1):'—';
+const _arch=D.archaic_summary||{};
+F.archmb=_arch.span_mb!=null?_arch.span_mb:'—'; F.neamb=_arch.neanderthal_mb!=null?_arch.neanderthal_mb:'—'; F.denmb=_arch.denisovan_mb!=null?_arch.denisovan_mb:'—';
+F.archn=_arch.merged!=null?_arch.merged:'—'; F.archpct=(_arch.span_mb!=null)?(Number(_arch.span_mb)/2875*100).toFixed(1):'—';
+const _ph=D.phase||{};
+F.phhet=_ph.het!=null?fmt(_ph.het):'—'; F.phased=_ph.phased!=null?fmt(_ph.phased):'—'; F.phpct=(_ph.phased!=null&&_ph.het)?(_ph.phased/_ph.het*100).toFixed(1):'—';
+F.n50=_ph.n50_kb!=null?(_ph.n50_kb/1000).toFixed(1):'—'; F.blocks=_ph.blocks!=null?fmt(_ph.blocks):'—';
+const _som=D.somatic||{};
+F.mtcn=_som.mtDNA_copies_per_cell!=null?_som.mtDNA_copies_per_cell:'—'; F.ydr=_som.Y_depth_ratio!=null?_som.Y_depth_ratio:'—';
+F.telk7=(D.telomere&&D.telomere.k7!=null)?fmt(D.telomere.k7):'—';
+F.snvn=fmt((D.spectrum||[]).reduce((a,b)=>a+(b.n||0),0));
+F.cpg=((D.spectrum||[]).filter(x=>/\[C>T\]G/.test(x.ctx||'')).reduce((a,b)=>a+(b.frac||0),0)*100).toFixed(1);
 
 const ANC_ZH={"China_Henan_Jiaozuoniecunsite_LBA_IA":"河南 焦作聂村 晚商–铁器时代","China_Shandong_Chengziya_Yueshi":"山东 城子崖 岳石文化","China_Henan_Pingliangtaisite_LN":"河南 平粮台 龙山文化","China_Baligang_BA_EasternZhou":"河南 八里岗 东周","China_Jinan_LiuJiaZhuang_Shang":"山东 济南刘家庄 商","China_Jining_YinJiaCheng_Longshan":"山东 济宁尹家城 龙山","China_Shandong_Chengziya_Longshan":"山东 城子崖 龙山","China_InnerMongolia_Erdaojingzi_LN":"内蒙古 二道井子 新石器晚期","China_Henan_Haojiatai_LN":"河南 郝家台 龙山","China_Baligang_LN_Longshan":"河南 八里岗 龙山","China_Shandong_Dinggong_LN":"山东 丁公 龙山","China_Henan_Wadiansite_LN":"河南 瓦店 龙山","China_Baligang_LN_Shijiahe":"河南 八里岗 石家河","China_Qingdao_BeiQian_Dawenkou":"山东 青岛北阡 大汶口","China_Baligang_LN_Yangshao":"河南 八里岗 仰韶","China_Shanxi_Shengedaliang_LN":"陕西 神圪垯梁 龙山","China_LBA_EIA":"中国 晚青铜–早铁器","China_Qinghai_Dacaozisite_IA":"青海 大草子 铁器时代","China_Qinghai_Lajiasite_LN":"青海 喇家 龙山","Japan_KofunPeriod":"日本 古坟时代"};
 
@@ -413,10 +436,14 @@ function deepRender(){
   statGrid('k_phase',[[`${F.phpct}<small>%</small>`,zh()?`杂合位点已定相（${F.phased} / ${F.phhet}）`:`heterozygous sites phased (${F.phased} of ${F.phhet})`,'phased'],
                       [`${F.n50}<small>Mb</small>`,zh()?`相位块 N50，共 ${F.blocks} 个块`:`phase block N50, ${F.blocks} blocks`,'block n50'],
                       [`2`,zh()?'因此确定的顺反关系：UGT1A1 与 FUT3':'cis/trans questions settled: UGT1A1 and FUT3','cis / trans']]);
-  statGrid('k_som',[[`${F.mtcn}`,zh()?'线粒体拷贝/细胞（正常 100–500）':'mtDNA copies per cell (100–500 normal)','mtdna copy number'],
-                    [`${F.ydr}`,zh()?'Y 染色体深度比（<0.45 才提示镶嵌性丢失）':'Y depth ratio (mosaic loss below 0.45)','y depth ratio'],
-                    [`0`,zh()?`19 个克隆性造血热点的支持读段，中位深度 ${D.chip_hotspots.median_depth}×`:`reads at 19 clonal-haematopoiesis hotspots, median depth ${D.chip_hotspots.median_depth}×`,'clonal haematopoiesis'],
-                    [`${F.telk7}`,zh()?'端粒重复读段（6.52 亿条中），不足以估计端粒长度':'telomeric reads of 652 million, too few for a length estimate','telomeric reads']]);
+  const hot=D.chip_hotspots||{};
+  const tel=D.telomere||{};
+  const hotTxt=hot.n==null?(zh()?'未评估':'not assessed'):(zh()?`${hot.n} 个热点，支持读段合计 ${hot.alt==null?'—':hot.alt}，中位深度 ${hot.median_depth}×`:`${hot.n} hotspots, ${hot.alt==null?'—':hot.alt} supporting reads, median depth ${hot.median_depth}×`);
+  const telTxt=tel.total_reads==null?(zh()?'未评估':'not assessed'):(tel.usable?(zh()?`${fmt(tel.total_reads)} 条读段中有 ${fmt(tel.k7)} 条含端粒重复`:`${fmt(tel.k7)} telomeric reads of ${fmt(tel.total_reads)}`):(zh()?`${fmt(tel.total_reads)} 条读段中端粒重复太少，无法估计长度`:`too few telomeric reads among ${fmt(tel.total_reads)} to estimate length`));
+  statGrid('k_som',[[`${F.mtcn}`,zh()?'线粒体拷贝/细胞（约 100–500 为常见范围）':'mtDNA copies per cell (about 100–500 is a common range)','mtdna copy number'],
+                    [`${F.ydr}`,zh()?'Y 染色体深度比（低于 0.45 才提示镶嵌性丢失）':'Y depth ratio (mosaic loss is suggested below 0.45)','y depth ratio'],
+                    [`${hot.alt==null?'—':hot.alt}`,hotTxt,'clonal haematopoiesis'],
+                    [`${F.telk7}`,telTxt,'telomeric reads']]);
   const tb=document.getElementById('tb_anc');
   if(tb) tb.innerHTML=D.ho_near_ancient.slice(0,10).map(r=>{const nm=zh()?(ANC_ZH[r.label]||r.label):r.label.replace(/_/g,' ');
     return `<tr><td class="gene">${nm}</td><td class="num">${r.n}</td><td class="num">${fmt(Math.round(r.date))}</td><td class="num">${r.d.toFixed(4)}</td></tr>`}).join('');

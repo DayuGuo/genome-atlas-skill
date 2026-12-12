@@ -14,6 +14,7 @@ out = {
   "KG_PFILE": c.KG_PFILE, "KG_VCF_DIR": c.KG_VCF_DIR, "CLINVAR": c.CLINVAR, "GFF3": c.GFF3,
   "PRS_REF": c.PRS_REF, "AADR": c.AADR, "YTREE": c.YTREE,
   "PLINK2": c.PLINK2, "PICARD": c.PICARD, "PHARMCAT_DIR": c.PHARMCAT_DIR, "FLARE": c.FLARE,
+  "CYRIUS": c.CYRIUS, "SMN_CALLER": c.SMN_CALLER,
   "JAVA": c.JAVA, "WHATSHAP": c.WHATSHAP,
   "MIN_DP": str(c.MIN_DP), "MIN_MQ": str(c.MIN_MQ),
   "LA_A": ",".join(c.LA_NORTH), "LA_B": ",".join(c.LA_SOUTH), "LA_CTRL": ",".join(c.LA_CONTROL),

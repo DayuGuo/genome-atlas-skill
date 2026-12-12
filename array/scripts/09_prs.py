@@ -4,7 +4,7 @@
 percentile within the East Asian reference (EAS, n=504) and overall.
 Only variants present on the array AND biallelic in 1000G are used; coverage is reported.
 """
-import gzip, io, pathlib, subprocess, sys, requests, numpy as np, pandas as pd
+import gzip, pathlib, subprocess, requests, numpy as np, pandas as pd
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]; A = RESULTS/"ancestry"; W = RESULTS/"prs"; W.mkdir(exist_ok=True)
 D = DATA/"pgs"; P = pathlib.Path(PLINK2)

@@ -2,23 +2,34 @@
 """Blood-derived somatic signals: mtDNA copy number, mosaic loss of Y (mLOY), CHIP hotspot pileups and low-VAF coding variants in CHIP genes."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pathlib
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, io, re, pandas as pd, numpy as np
+import subprocess, re, pandas as pd, numpy as np
 P=str(P); W=f"{P}/wgs/13_somatic"; CRAM=f"{P}/wgs/00_input/{SAMPLE}.cram"; REF=FASTA
-AUTO=28.88
+_sum = pd.read_csv(f"{P}/wgs/01_qc/depth.mosdepth.summary.txt", sep="\t")
+_dep = dict(zip(_sum.iloc[:, 0].astype(str), _sum["mean"]))
+AUTO = float(_dep["total"])
+mt = _dep.get("MT", _dep.get("chrM"))
 out=[]
-# 1. mtDNA copy number
-mt=4850.22; out.append(("mtDNA_copies_per_cell", round(2*mt/AUTO,1), "2 x MT depth / autosomal depth"))
+# 1. mtDNA copy number: 2 x mitochondrial depth / autosomal mean. Both come from this sample's mosdepth summary.
+if mt is None:
+    out.append(("mtDNA_copies_per_cell", "", "not assessed: mosdepth summary has no MT row"))
+else:
+    out.append(("mtDNA_copies_per_cell", round(2*float(mt)/AUTO, 1), "2 x MT depth / autosomal depth"))
 # 2. mLOY: median 1-kb bin depth in male-specific single-copy Y (X-degenerate) vs autosomes; expected 0.5
 def bins(reg):
     t=subprocess.run(["tabix",f"{P}/wgs/01_qc/depth.regions.bed.gz",reg],capture_output=True,text=True).stdout
     return np.array([float(l.split("\t")[3]) for l in t.splitlines()])
 y=np.concatenate([bins("Y:2781480-7000000"),bins("Y:14000000-16000000"),bins("Y:20000000-22000000")]); y=y[y>2]
 x=np.concatenate([bins("X:20000000-40000000"),bins("X:80000000-100000000")]); x=x[x>2]
-out.append(("Y_depth_ratio", round(float(np.median(y))/AUTO,3), "median mappable Y bin / autosomal mean; 0.5 = intact Y, <0.45 suggests mosaic loss"))
-out.append(("X_depth_ratio", round(float(np.median(x))/AUTO,3), "median X bin / autosomal mean; 0.5 expected in a male"))
+if len(y) == 0:
+    out.append(("Y_depth_ratio", "", "not assessed: no mappable Y bins"))
+else:
+    out.append(("Y_depth_ratio", round(float(np.median(y))/AUTO,3), "median mappable Y bin / autosomal mean; 0.5 = intact Y, <0.45 suggests mosaic loss"))
+if len(x) == 0:
+    out.append(("X_depth_ratio", "", "not assessed: no mappable X bins"))
+else:
+    out.append(("X_depth_ratio", round(float(np.median(x))/AUTO,3), "median X bin / autosomal mean; 0.5 expected in a male"))
 # 3. CHIP hotspots
 PANEL = pathlib.Path(__file__).resolve().parents[1] / "panel"
 HOT = {r.hotspot: (str(r.chrom), int(r.pos), r.ref, r.alt) for r in pd.read_csv(PANEL / "chip_hotspots.tsv", sep="\t").itertuples()}

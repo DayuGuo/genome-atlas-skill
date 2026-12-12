@@ -5,9 +5,21 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import subprocess, gzip, io, collections, bisect, os
+import subprocess, gzip, io, collections
 import pandas as pd, numpy as np
-PROJ = str(P); W = f"{PROJ}/wgs/08_sv"; MEAN_DP = 28.88
+PROJ = str(P); W = f"{PROJ}/wgs/08_sv"
+def _autosomal_mean():
+    """Genome-wide mean depth from mosdepth. A fixed number would be one sample's depth, not this sample's."""
+    summary = pathlib.Path(PROJ) / "wgs/01_qc/depth.mosdepth.summary.txt"
+    if not summary.exists():
+        sys.exit(f"missing {summary}; structural-variant depth cannot be normalised")
+    for line in summary.read_text().splitlines():
+        cells = line.split("\t")
+        if cells and cells[0] in ("total", "total_region") and len(cells) >= 4:
+            if cells[0] == "total":
+                return float(cells[3])
+    sys.exit(f"{summary} has no total mean depth")
+MEAN_DP = _autosomal_mean()
 q = subprocess.run(["bcftools", "query", "-i", 'FILTER="PASS" && GT="alt"', "-f",
     "%CHROM\t%POS\t%INFO/END\t%INFO/SVTYPE\t%INFO/SVLEN\t%INFO/PRECISE\t%INFO/PE\t%INFO/SR\t%INFO/MAPQ\t%INFO/CHR2\t%INFO/POS2\t[%GT\t%GQ\t%RC\t%RCL\t%RCR\t%DR\t%DV\t%RR\t%RV]\n",
     f"{W}/delly/target.sv.bcf"], capture_output=True, text=True, check=True).stdout

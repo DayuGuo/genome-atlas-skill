@@ -5,7 +5,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import os, sys, subprocess, gzip, io
+import os, subprocess, gzip, io
 import numpy as np, pandas as pd
 
 PROJ = os.environ.get("PROJ", str(P)); WGS = f"{PROJ}/wgs"

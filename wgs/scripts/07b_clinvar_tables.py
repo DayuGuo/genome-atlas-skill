@@ -3,7 +3,7 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import pandas as pd, numpy as np, re, gzip
+import pandas as pd, re
 W = f"{P}/wgs/05_clinvar"
 cols = ["chrom","pos","id","ref","alt","qual","geneinfo","clnsig","revstat","clndn","sigconf","eas_af","all_af","bcsq","gt","dp","gq","ad"]
 cv = pd.read_csv(f"{W}/clinvar_all_hits.tsv", sep="\t", header=None, names=cols, dtype=str, na_values=["."], keep_default_na=False)

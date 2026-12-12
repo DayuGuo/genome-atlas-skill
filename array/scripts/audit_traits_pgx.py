@@ -3,7 +3,7 @@
 Outputs: WORK/audit/05_trait_validation.tsv, WORK/audit/03_pgx_validation.tsv.
 Interpretation sentences are NOT generated here: the analyst/agent writes them into report_text.yaml after
 reading these tables (see docs/AUDIT_CHECKLIST.md)."""
-import pathlib, pandas as pd, duckdb
+import pandas as pd, duckdb
 from config import *
 tp = pd.read_csv(RESULTS / "trait_panel_report.tsv", sep="\t").fillna("")
 ev = pd.read_csv(PANEL / "trait_evidence.tsv", sep="\t").fillna("")

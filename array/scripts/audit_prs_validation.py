@@ -3,7 +3,7 @@
 1000G biallelic variants and (b) the array-subset score already computed. Report coverage, Spearman
 correlation, and the distribution of |percentile_subset - percentile_full| so the partial-score error is
 measured rather than asserted. Output: audit/04_prs_validation.tsv"""
-import gzip, json, os, pathlib, subprocess, numpy as np, pandas as pd
+import gzip, json, pathlib, subprocess, numpy as np, pandas as pd
 from scipy.stats import spearmanr
 from config import *
 ROOT = pathlib.Path(__file__).resolve().parents[1]; A = RESULTS/"ancestry"; W = RESULTS/"prs"; AU = AUDIT; FV = AU/"prs_full"; FV.mkdir(parents=True, exist_ok=True)

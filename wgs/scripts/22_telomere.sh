@@ -16,7 +16,11 @@ samtools view -@ 16 -T "$REF" -F 0x100 -F 0x400 -F 0x200 "$CRAM" \
     if (m>=14) k14++}
    END{printf "total_reads\t%d\ntotal_bp\t%d\nmean_readlen\t%.1f\ntel_reads_k7\t%d\ntel_reads_k10\t%d\ntel_reads_k12\t%d\ntel_reads_k14\t%d\n", n, bp, bp/n, k7, k10, k12, k14}' > "$W/counts.tsv"
 cat "$W/counts.tsv"
-awk -v cov=28.88 -v ends=92 'BEGIN{FS="\t"} {v[$1]=$2} END{
+cov=$(awk -F'\t' '$1=="total"{print $4; exit}' "$WGS/01_qc/depth.mosdepth.summary.txt")
+if [ -z "${cov:-}" ]; then echo "telomere length not assessed: no mosdepth total depth" >&2; cov=0; fi
+awk -v cov="$cov" -v ends=92 'BEGIN{FS="\t"} {v[$1]=$2} END{
+  if (cov+0 <= 0 || v["total_reads"]+0 <= 0) { print "telomere_length\tnot_assessed"; exit }
+
   rl=v["mean_readlen"];
   split("tel_reads_k7 tel_reads_k10 tel_reads_k12 tel_reads_k14",ks," ");
   for (i=1;i<=4;i++) { k=ks[i]; tl=v[k]*rl/cov/ends;
