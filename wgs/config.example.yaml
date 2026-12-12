@@ -18,6 +18,7 @@ tools_dir: work/tools
 threads: 8
 mem_gb: 30
 build: GRCh37                # the only build the pipeline supports
+platform: ""                 # optional label on the report, such as the sequencer. Leave blank; the pipeline will not guess.
 
 # --- callable mask. Everything outside it is reported as "no call", never as reference.
 callable_min_depth: 8

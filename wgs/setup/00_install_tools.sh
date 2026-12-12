@@ -41,5 +41,8 @@ tar xzf "$TOOLS/pharmcat/pharmcat-preprocessor-$PC.tar.gz" -C "$TOOLS/pharmcat"
 [ -d "$TOOLS/Cyrius" ] || git clone -q https://github.com/Illumina/Cyrius.git "$TOOLS/Cyrius"
 [ -d "$TOOLS/SMNCopyNumberCaller" ] || git clone -q https://github.com/Illumina/SMNCopyNumberCaller.git "$TOOLS/SMNCopyNumberCaller"
 "$TOOLS/env/bin/pip" install -q -r "$TOOLS/Cyrius/requirements.txt" -r "$TOOLS/pharmcat/preprocessor/requirements.txt"
+if [ -f "$TOOLS/SMNCopyNumberCaller/requirements.txt" ]; then
+  "$TOOLS/env/bin/pip" install -q -r "$TOOLS/SMNCopyNumberCaller/requirements.txt"
+fi
 [ -x "$TOOLS/haplogrep3" ] || { curl -sSL -o /tmp/h3.zip https://github.com/genepi/haplogrep3/releases/latest/download/haplogrep3-3.2.2-linux.zip; unzip -o -q /tmp/h3.zip -d "$TOOLS"; chmod +x "$TOOLS/haplogrep3"; }
 echo "tools installed under $TOOLS"

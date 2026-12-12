@@ -37,7 +37,7 @@ if cal:
     for pop,n,m,s,ms,ss in out:
         print(f"    vs {pop}: {NAME_EN} is {(dn-m)/s:+.1f} sd on NorthEA")
     pd.DataFrame(out,columns=["pop","n","north_mean","north_sd","south_mean","south_sd"]).to_csv(f"{W}/calibration.tsv",sep="\t",index=False)
-pd.Series(gw).to_csv(f"{W}/dayu_global.tsv",sep="\t",header=False)
+pd.Series(gw).to_csv(f"{W}/target_global.tsv",sep="\t",header=False)
 dy.to_csv(f"{W}/per_chrom.tsv",sep="\t",index=False)
 print(f"\nper-chromosome SouthEA share ({NAME_EN}):")
 print(dy.sort_values("chrom",key=lambda s:s.astype(int))[["chrom","NorthEA","SouthEA"]].round(3).to_string(index=False))

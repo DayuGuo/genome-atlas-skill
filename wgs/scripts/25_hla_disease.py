@@ -4,9 +4,16 @@ import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from wgsconfig import *  # noqa: F401,F403 -- P, W, REF, TOOLS, SAMPLE, THREADS ...
 
-import pandas as pd, re, json, os
+import pandas as pd, re, json, os, sys
 P=str(P); W=f"{P}/wgs/19_hla_disease"; os.makedirs(W,exist_ok=True)
-t=pd.read_csv(f"{P}/wgs/06_pgx/t1k/dayu_genotype.tsv",sep="\t",header=None,
+hla_path = pathlib.Path(f"{P}/wgs/06_pgx/t1k/hla_genotype.tsv")
+if not hla_path.exists():
+    hla_path = pathlib.Path(f"{P}/wgs/06_pgx/t1k/dayu_genotype.tsv")
+if not hla_path.exists():
+    print("HLA disease associations not assessed: T1K did not write a genotype table")
+    open(f"{W}/status.txt","w").write("status\tnot_assessed\nreason\tno T1K HLA genotype\n")
+    sys.exit(0)
+t=pd.read_csv(hla_path,sep=r"\s+",header=None,engine="python",
               names=["gene","n","a1","ab1","q1","a2","ab2","q2","other"])
 def two(a):  # keep two fields: 04:05
     m=re.match(r"(?:HLA-)?[A-Z0-9]+\*(\d+:\d+)",str(a)); return m.group(1) if m else None

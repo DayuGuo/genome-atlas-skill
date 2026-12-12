@@ -1,0 +1,11 @@
+# GRCh37 gene spans from Ensembl (grch37.ensembl.org). Paired loci are the union of the two genes, which is the usual deletion interval. SMN1/SMN2 are not listed: their copy number comes from SMNCopyNumberCaller, not from raw depth.
+locus	chrom	start	end
+GSTM1	1	110230436	110251661
+LCE3B/LCE3C	1	152573138	152586574
+CYP2A6	19	41349443	41356352
+LILRA3	19	54799854	54809952
+GSTT1	22	24376133	24384680
+UGT2B17	4	69402902	69434245
+CFHR3-CFHR1	1	196743925	196801319
+HBA1/HBA2	16	222846	227521
+RHD	1	25598884	25656936

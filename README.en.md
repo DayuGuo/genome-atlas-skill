@@ -1,69 +1,85 @@
 # Genome Atlas
 
-Turn one person's own genetic data into an **audited, reproducible**, bilingual (中文/English)
-single-file HTML report. The pipeline code lives in this repository. The instructions for an AI agent
-are **one file**, [`SKILL.md`](SKILL.md) at the repository root.
+A genome report you can read yourself. When the run finishes you get one web page, with a Chinese / English switch. It shows data quality, the paternal and maternal lines, where you sit among reference populations, medication-related genotypes, and some statistical scores. Each line says how strong the evidence is.
+
+It is for someone who has their own genetic file and wants to understand it. It is not a diagnosis, and it does not choose a drug dose.
 
 [中文](README.md)
 
-## Pick a route
+Examples from one East Asian sample, published with consent and with the name removed: [array report](https://dayuguo.github.io/genome-atlas-skill/array/example/report.html) · [whole-genome report](https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html). Layout only. The conclusions belong to that person.
 
-| What you have | Route | Code |
-|---|---|---|
-| WeGene / 23andMe-style text (rsid, chromosome, position, genotype, GRCh37, about 0.5–1 million sites) | Array | [`array/`](array) |
-| FASTQ, or a coordinate-sorted BAM / CRAM, around 30×, GRCh37 | Whole genome | [`wgs/`](wgs) |
+## Which route
 
-The two routes do not share conventions. On an array, "not assayed" is not "absent". On a whole genome, reference-homozygous sites inside the callable mask have to be written out before any comparison with a reference panel. GRCh38 has to be converted to GRCh37 first. This is not a diagnostic tool and it does not choose a drug dose.
+Look at the file you have.
 
-Example reports (one East Asian sample, published with consent, name removed): [array](https://dayuguo.github.io/genome-atlas-skill/array/example/report.html) · [whole genome](https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html). Format only; do not reuse the conclusions.
+| What you have | Route | Time | Reference data |
+|---|---|---|---|
+| A text table of ids, chromosome, position and genotype. WeGene or 23andMe style, GRCh37, on the order of half a million to a million rows | [Array](array/README.en.md) | A few hours | About 45 GB |
+| Sequencing: a FASTQ pair, or a coordinate-sorted BAM or CRAM, around 30×, GRCh37 | [Whole genome](wgs/README.en.md) | Half a day to a day | About 60 GB |
 
-Landing page: <https://dayuguo.github.io/genome-atlas-skill/>
+GRCh38 has to be converted to GRCh37 first. Below about 10×, copy number and somatic steps are not reliable. If you are unsure, look at the file: a text table, or FASTQ / BAM / CRAM.
 
 ## Install
 
-The skill file does not contain the code. After it is installed, the agent downloads the pipeline at the release tag named in `SKILL.md` (`v1.0.0`) and runs it. Personal data and `config.yaml` stay under `work/` and are git-ignored.
+The instructions are one file, [`SKILL.md`](SKILL.md), at the repository root. It does not contain the analysis code. After you install it, the assistant downloads the pipeline at release tag `v1.0.1` and runs that.
 
 **Claude Code**
 
 ```bash
 mkdir -p ~/.claude/skills/genome-atlas
 curl -fsSL -o ~/.claude/skills/genome-atlas/SKILL.md \
-  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.0/SKILL.md
+  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.1/SKILL.md
 ```
 
-Say whether the file is an array export or FASTQ/BAM/CRAM, then ask it to analyse the file with genome-atlas.
+Hand it the file and say whether it is an array export or a sequencing file.
 
-**Codex** uses a different directory and the same file:
+**Codex** uses the same file in a different directory:
 
 ```bash
 mkdir -p ~/.agents/skills/genome-atlas
 curl -fsSL -o ~/.agents/skills/genome-atlas/SKILL.md \
-  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.0/SKILL.md
+  https://raw.githubusercontent.com/DayuGuo/genome-atlas-skill/v1.0.1/SKILL.md
 ```
 
-**If you already cloned this repository**, copy the file you have:
+**If you already cloned this repository:**
 
 ```bash
 mkdir -p ~/.claude/skills/genome-atlas
 cp SKILL.md ~/.claude/skills/genome-atlas/SKILL.md
 ```
 
-For Codex, use `~/.agents/skills/genome-atlas` instead.
+For Codex, use `~/.agents/skills/genome-atlas`.
 
-**To paste it into a chat**, open [`SKILL.md`](SKILL.md) and paste the whole file.
+**To skip installing,** open [`SKILL.md`](SKILL.md) and paste the whole file into the chat.
 
-To run it yourself, without an agent: follow [`array/README.md`](array/README.md) or [`wgs/README.md`](wgs/README.md). Copy that directory's `config.example.yaml`, install the tools, then `bash run_all.sh`. Reference data is about 45 GB (array) or 60 GB (whole genome).
+To run it yourself, open the directory in the table above and follow that page.
 
-## What it does, and what it does not do
+## What you need
 
-Both routes: quality control, Y and mtDNA haplogroups, 1000 Genomes ancestry PCA, ClinVar, runs of homozygosity, polygenic scores, and a bilingual single-file report.
+- Your data file, of the kind in the table.
+- A network connection. Reference data is tens of gigabytes.
+- Disk: about 45 GB for the array route, about 60 GB for whole genome, plus room for results.
+- Time: a few hours, or half a day to a day. Leave the machine on.
+- Java for the array route. conda, mamba, or micromamba for whole genome. On ARM, plink2 is compiled by a script the installer names.
 
-Whole genome only: a callable mask, local ancestry with held-out calibration, ancient-DNA projection, star alleles and copy number, HLA, structural variants, phasing, blood groups, KIR, somatic signals, and the 96-context mutation spectrum.
+## Privacy
 
-No inference about personality, intelligence, or ethnic origin. Every reading carries an evidence grade (A/B/C/D). Anything about medication says to confirm with clinical-grade testing first.
+Raw data and every intermediate file stay under `work/`. `config.yaml` and `work/` are git-ignored. Do not paste genotypes into a website, a drive, or an issue. You can delete `work/` when you are done.
+
+## Questions that come up
+
+**Is the report a diagnosis?** No. Anything about medication says to confirm it with a clinical test first.
+
+**Are the blood group and haplogroup in the example mine?** No. That is a different person. Your report needs new sentences.
+
+**The download failed.** Do not switch to another URL. The tag is `v1.0.1`. Stop and keep the error.
+
+**There is no plink2 binary on ARM.** In `array/`, run `bash setup/build_plink2_arm64.sh`. In `wgs/`, run `bash setup/00b_build_plink2_arm64.sh`, then run `bash setup/00_install_tools.sh` again.
+
+**A step stopped.** Do not skip it. If Cyrius, T1K, or the SMN caller is not installed, that item is marked not assessed and the rest continues. Do not fill in a genotype for an item marked not assessed.
+
+**Methods.** Evidence grades and limits are in each directory's `docs/`. The full instructions for an assistant are the root `SKILL.md`.
 
 ## Licence
 
-Code is MIT. Both `templates/` directories follow the report layout of
-[Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts) under PolyForm Noncommercial.
-Citation requirements for reference data are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Code is MIT. Both `templates/` directories follow [Lieflat Charts](https://github.com/larashero3-dotcom/lieflat-charts) under PolyForm Noncommercial. Citation requirements for reference data are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

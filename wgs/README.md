@@ -2,9 +2,7 @@
 
 [English](README.en.md)
 
-把一份个人全基因组测序数据（FASTQ / BAM / CRAM，GRCh37）变成一份经过审计的、中英双语的单文件 HTML 报告。
-
-这是 [Genome Atlas](../README.md) 的全基因组路线。芯片路线在 [`array/`](../array)。**两条路线的约定不通用**，不要混着用。给 AI 的说明只有仓库根目录的 [`../SKILL.md`](../SKILL.md)，不要把本目录注册成第二个 skill。
+这是全基因组路线的手工说明。输入是 GRCh37 上大约 30× 的 FASTQ，或已经排序的 BAM / CRAM。跑完得到一份浏览器能打开的中英双语报告。安装助手、磁盘和时间见 [仓库首页](../README.md)。芯片路线在 [`array/`](../array)，两套约定不能混用。不要把本目录注册成第二个 skill。
 
 示例报告：<https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html>（源文件 [`example/report.html`](example/report.html)）。
 

@@ -22,10 +22,13 @@ step 07c gnomAD frequencies for the candidates;                python3 $S/07c_gn
 step 08 extract the ancient-DNA panel;                         python3 $S/08_aadr_extract.py
 step 09 ancient-DNA PCA and projection;                        bash  $S/09_aadr_pca.sh
 step 09b nearest present-day and ancient groups;               python3 $S/09b_aadr_summary.py
-step 10 PharmCAT star alleles, CYP2D6, HLA;                    bash  $S/10_pharmcat.sh
+step 10a CYP2D6 star alleles with Cyrius;                      bash  $S/10a_cyrius.sh
+step 10b HLA and KIR genotypes with T1K;                       bash  $S/10b_t1k.sh
+step 10 PharmCAT star alleles;                                 bash  $S/10_pharmcat.sh
 step 11 extended pharmacogenomic markers;                      python3 $S/11_pgx_extra.py
 step 12 polygenic scores;                                      python3 $S/12_prs.py
 step 13 structural variants and copy number;                   python3 $S/13_sv_filter.py
+step 13b SMN1 and SMN2 copy number;                            bash  $S/13b_smn.sh
 step 14 read-backed phasing;                                   bash  $S/14_phase_reads.sh
 step 14b phase summary and cis/trans questions;                python3 $S/14b_phase_summary.py
 step 15 statistical phasing;                                   bash  $S/15_phase_statistical.sh

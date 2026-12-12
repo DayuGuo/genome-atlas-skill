@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-把一份消费级基因检测导出文件（WeGene / 23andMe 格式，GRCh37）变成一份**经审计、可复现、中英双语**的单文件 HTML 报告。给 AI 的说明是仓库根目录的 [`../SKILL.md`](../SKILL.md)：怎么跑、怎么写结论、哪些话不能说。
+这是芯片路线的手工说明。你手里应是一份文本表（位点编号、染色体、位置、基因型，GRCh37）。跑完得到一份浏览器能打开的中英双语报告。安装助手请用仓库根目录的 [`../README.md`](../README.md)，不要把本目录当成第二份技能。
 
 示例报告：**https://dayuguo.github.io/genome-atlas-skill/array/example/report.html**（在线预览；源文件 [`example/report.html`](example/report.html)，一位东亚样本，经本人同意公开，已去掉姓名与性别）。
 

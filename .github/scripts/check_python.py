@@ -25,6 +25,7 @@ LIBRARIES = {
     ROOT / "array" / "scripts" / "config.py",
     ROOT / "array" / "panel" / "report_i18n.py",
     ROOT / "wgs" / "scripts" / "wgsconfig.py",
+    ROOT / "wgs" / "scripts" / "report_fields.py",
 }
 RUNNER = textwrap.dedent(
     """\
@@ -192,8 +193,10 @@ def check_skill():
         errors.append("SKILL.md frontmatter is missing description")
     if "3a8f5f4" in text:
         errors.append("SKILL.md still pins the pre-fix commit")
-    if "v1.0.0" not in text:
-        errors.append("SKILL.md does not mention the v1.0.0 release pin")
+    if "v1.0.1" not in text:
+        errors.append("SKILL.md does not mention the v1.0.1 release pin")
+    if re_search_obsolete(text):
+        errors.append("SKILL.md still tells the agent to stop for a bug this release fixes")
     for n, body in enumerate(bash_fences(text), 1):
         proc = subprocess.run(["bash", "-n"], input=body, capture_output=True, text=True)
         if proc.returncode != 0:
@@ -201,10 +204,51 @@ def check_skill():
     return errors
 
 
+def re_search_obsolete(text):
+    stale = ("不存在的名字 `v2`", "dayu_genotype.tsv", "没有任何脚本调用 T1K", "A (A102")
+    return any(s in text for s in stale)
+
+
+def check_report_fields():
+    sys.path.insert(0, str(ROOT / "wgs" / "scripts"))
+    import report_fields as rf
+    o_line = "  O-F438                       der=  1 anc=  0 n/a=  2  formed=7000 tmrca=7000"
+    r_line = "  R-M207                       der=  4 anc=  0 n/a=  1  formed=None tmrca=12000"
+    rows = rf.parse_y_path("not assessed\nreason\tfemale\n" + o_line)
+    if rows:
+        return "parse_y_path treated 'not assessed' as a path"
+    rows = rf.parse_y_path(o_line + "\n" + r_line + "\n  child der=0 anc=1 n/a=2\n")
+    if [r["snp"] for r in rows] != ["O-F438", "R-M207"] or rows[1]["formed"] is not None:
+        return f"parse_y_path mismatch: {rows}"
+    if rf.copies_from_depth_ratio(0.02) != 0 or rf.copies_from_depth_ratio(0.51) != 1 or rf.copies_from_depth_ratio(1.02) != 2:
+        return "copies_from_depth_ratio thresholds changed"
+    abo = rf.abo_summary([
+        {"rsid": "rs8176719", "n_alt": 2},
+        {"rsid": "rs8176746", "n_alt": 0},
+        {"rsid": "rs8176747", "n_alt": 0},
+    ])
+    if not abo.startswith("predicted O") or "A102" in abo:
+        return f"abo_summary: {abo}"
+    if rf.abo_summary([{"rsid": "rs8176719", "n_alt": 1}]) != "not_assessed":
+        return "abo_summary should refuse a partial genotype"
+    if rf.as_bool("False"):
+        return "as_bool treated the string False as true"
+    src30 = (ROOT / "wgs" / "scripts" / "30_build_report_data.py").read_text(encoding="utf-8")
+    if "v2[" in src30 or "A102" in src30 or "MGI T7" in src30:
+        return "30_build_report_data.py still contains a hardcoded example value"
+    src05 = (ROOT / "wgs" / "scripts" / "05_y_haplogroup.py").read_text(encoding="utf-8")
+    if 'START = "O-F438"' in src05:
+        return "Y descent is still pinned to O-F438"
+    return None
+
+
 def main():
     errors = []
     errors.extend(check_shell())
     errors.extend(check_skill())
+    field_error = check_report_fields()
+    if field_error:
+        errors.append(field_error)
     for path in python_files():
         try:
             errors.extend(unbound_fstrings(path))

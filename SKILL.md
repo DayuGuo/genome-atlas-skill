@@ -28,12 +28,12 @@ description: "Turn one person's own genetic data into an audited, reproducible, 
 
 ## 1. 取回流水线（固定版本）
 
-版本针定发布标签 `v1.0.0`，不要针定某一次提交的 SHA。写在本文件里的 SHA 无法指向「包含本文件的那一次提交」；标签可以。需要别的快照时只允许用户显式设置 `GA_REF` 为完整的 40 位 SHA。下载失败就停下告诉用户，不要改用别的来源、别的标签，或仓库默认分支。
+版本针定发布标签 `v1.0.1`。需要别的快照时只允许用户显式设置 `GA_REF` 为完整的 40 位 SHA。下载失败就停下告诉用户，不要改用别的来源、别的标签，或仓库默认分支。
 
 ```bash
 set -euo pipefail
 GA_REPO=https://github.com/DayuGuo/genome-atlas-skill
-GA_REF="${GA_REF:-v1.0.0}"
+GA_REF="${GA_REF:-v1.0.1}"
 GA_HOME="${GA_HOME:-$PWD/genome-atlas-run}"
 mkdir -p "$GA_HOME"
 cd "$GA_HOME"
@@ -142,13 +142,13 @@ bash run_all.sh
 | 02 | `bash scripts/02_recall_x_mt.sh` | 按正确倍性重调 X，MT 全深度 pileup |
 | 03 | `python3 scripts/03_complete_set.py` | **补全基因型集**（掩膜内参考纯合显式写出） |
 | 04 | `bash scripts/04_ancestry_pca.sh`，`python3 scripts/04b_ancestry_summary.py`，`python3 scripts/04c_axis_index.py` | 全球与人群内 PCA、逐染色体轴指数 |
-| 05 | `python3 scripts/05_y_haplogroup.py` | Y 单倍群（YFull 树 + CRAM pileup） |
+| 05 | `python3 scripts/05_y_haplogroup.py` | Y 单倍群（从 YFull 树根向下；女性或 Y 覆盖不足则记为未评估） |
 | 06 | `python3 scripts/06_mtdna.py`，`python3 scripts/06b_mt_disease.py` | mtDNA 单倍群、异质性、疾病位点 |
 | 07 | `bash scripts/07_annotate.sh`，`python3 scripts/07b_clinvar_tables.py`，`python3 scripts/07c_gnomad_lookup.py` | ClinVar、后果注释、频率、LoF 表 |
 | 08–09 | `python3 scripts/08_aadr_extract.py`，`bash scripts/09_aadr_pca.sh`，`python3 scripts/09b_aadr_summary.py` | 古代 DNA 面板与投影 |
-| 10–11 | `bash scripts/10_pharmcat.sh`，`python3 scripts/11_pgx_extra.py` | PharmCAT 星号等位基因、扩展 PGx 位点 |
+| 10a–11 | `bash scripts/10a_cyrius.sh`，`bash scripts/10b_t1k.sh`，`bash scripts/10_pharmcat.sh`，`python3 scripts/11_pgx_extra.py` | Cyrius（CYP2D6）、T1K（HLA 与 KIR）、PharmCAT、扩展 PGx 位点 |
 | 12 | `python3 scripts/12_prs.py` | 多基因评分 |
-| 13 | `python3 scripts/13_sv_filter.py` | 结构变异 + 深度重定基因型 |
+| 13 | `python3 scripts/13_sv_filter.py`，`bash scripts/13b_smn.sh` | 结构变异（深度按本样本的全基因组平均归一）与 SMN1/SMN2 拷贝数 |
 | 14–15 | `bash scripts/14_phase_reads.sh`，`python3 scripts/14b_phase_summary.py`，`bash scripts/15_phase_statistical.sh` | 读段相位、统计相位 |
 | 16–17 | `bash scripts/16_local_ancestry.sh`，`bash scripts/16b_local_ancestry_calibration.sh`，`python3 scripts/17_local_ancestry_summary.py`，`python3 scripts/17b_local_ancestry_calibrated.py` | 局部祖源与**留出校准** |
 | 18–19 | `python3 scripts/18_archaic.py`，`python3 scripts/19_archaic_genes.py` | 古老人类片段与所覆盖基因 |
@@ -162,13 +162,11 @@ bash run_all.sh
 
 古代 DNA 三步**不会**因为把 `config.yaml` 里的 `aadr_modern` / `aadr_ancient_prefix` 留空就跳过。这两项会被读进配置，但 `08_aadr_extract.py` 用的是脚本里的人群名单。文件没下载时这一步会失败；失败就停。`WITH_AADR=0` 只跳过下载。
 
-下面几处仓库里**没有**对应的运行脚本，但后面的步骤会来读它们的输出。文件不在就停，不要编造：
+Cyrius、T1K、SMNCopyNumberCaller 由 10a、10b、13b 调用。工具或参考库没装上时，对应步骤写 `status.txt`，内容是 `not_assessed`，流水线继续。报告里这些位置要写「未评估」。不要补一个看起来像测出来的基因型。Cyrius 只有在自己的 Filter 为 PASS 时才作为 PharmCAT 的外部调用。T1K 不读 CRAM：10b 会先抽出 MHC、KIR 窗口和未比对读段，再做成 FASTQ。SMN 的拷贝数只用 SMNCopyNumberCaller，不用这两个基因上的原始深度。
 
-- `10_pharmcat.sh` 读取 `work/wgs/06_pgx/cyrius/target.tsv`。安装脚本会克隆 Cyrius，没有脚本调用它。
-- `24_kir.py` 读取 `work/wgs/06_pgx/t1k/kir_genotype.tsv`；`25_hla_disease.py` 和 `30_build_report_data.py` 读取 `work/wgs/06_pgx/t1k/dayu_genotype.tsv`。没有脚本调用 T1K。
-- `30_build_report_data.py` 还读取 `work/wgs/08_sv/smn/target.tsv`。没有脚本调用 SMNCopyNumberCaller。
+Y 单倍群从 YFull 树根往下走，不限定在 O。进到 O 之后才把参考基因组等位基因当作祖先态，因为 GRCh37 的 Y 在 O 里面是祖先型，出了 O 就不是。女性、Y 覆盖太少、或没有任何分支有足够的衍生位点时，结果是「未评估」。
 
-`30_build_report_data.py` 在写出 JSON 之前会碰到示例样本留下的字面量，其中 `y_upstream` 引用了不存在的名字 `v2`，运行到这里会 `NameError`。Y 路径的正则只匹配 `O-` 开头的行。血型字符串、一份 CNV 拷贝数表、测序平台字符串、若干芯片对照计数和工具版本号也是写死的，不是从这次结果文件读出来的。碰到这些就停下告诉用户，**不要**把示例报告里的数字抄进来，也不要为了跑通而改这些字面量的科学含义。
+常见缺失基因的拷贝数来自 `panel/cnv_loci.tsv` 上的深度除以本样本的常染色体平均深度。血型 ABO 只在三个定义位点都有 `n_alt` 且两个 B 位点一致时给出常见等位基因模型，并写明以血清学为准。测序平台只在 `config.yaml` 的 `platform` 里有字时才出现。芯片与全基因组的对照计数只使用 `chip_vs_wgs_summary.tsv` 里实际存在的列；没有这份文件就写未评估。
 
 `31_html_report.py` 在 `work/report_text.yaml` 不存在时会退回 `example/report_text.yaml`，只打印一行警告。那份文案属于示例样本。**不要交付这次渲染。**
 

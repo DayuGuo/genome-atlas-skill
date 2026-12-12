@@ -32,7 +32,7 @@ def callable_(c,p):
 fa=pysam.FastaFile(FASTA)
 rows=[]
 for sysname,rs,desc,note in MARK:
-    if rs not in pos: rows.append((sysname,rs,desc,"-","not in 1000G panel","",note)); continue
+    if rs not in pos: rows.append((sysname,rs,desc,"-","not in 1000G panel","","",note)); continue
     c,p,r,a=pos[rs]
     t=subprocess.run(["bcftools","query","-r",f"{c}:{p}-{p}","-f","%REF\t%ALT\t%FILTER\t[%GT\t%DP\t%AD]\n",V],capture_output=True,text=True).stdout.strip().splitlines()
     if t:
@@ -40,10 +40,10 @@ for sysname,rs,desc,note in MARK:
         hit=[x for x in rec if x[0]==r and x[1]==a] or rec
         ref,alt,flt,gt,dp,ad=hit[0]
         n=gt.replace("|","/").count("1"); geno={0:f"{r}/{r}",1:f"{r}/{a}",2:f"{a}/{a}"}.get(n,gt) if len(gt.replace("|","/").split("/"))==2 else (a if n else r)
-        rows.append((sysname,rs,desc,f"{c}:{p}",geno,f"{flt} DP={dp} AD={ad}",note))
+        rows.append((sysname,rs,desc,f"{c}:{p}",geno,n,f"{flt} DP={dp} AD={ad}",note))
     else:
         ok=callable_(c,p); b=fa.fetch(c,p-1,p).upper()
-        rows.append((sysname,rs,desc,f"{c}:{p}",f"{b}/{b}" if ok else "no call (low depth)","hom-ref (callable)" if ok else "uncallable",note))
-df=pd.DataFrame(rows,columns=["system","rsid","variant","locus","genotype","evidence","meaning"])
+        rows.append((sysname,rs,desc,f"{c}:{p}",f"{b}/{b}" if ok else "no call (low depth)",0 if ok else "", "hom-ref (callable)" if ok else "uncallable",note))
+df=pd.DataFrame(rows,columns=["system","rsid","variant","locus","genotype","n_alt","evidence","meaning"])
 pd.set_option("display.width",250); pd.set_option("display.max_colwidth",46)
 print(df.to_string(index=False)); df.to_csv(f"{W}/bloodgroups.tsv",sep="\t",index=False)

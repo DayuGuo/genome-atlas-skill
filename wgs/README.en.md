@@ -2,9 +2,7 @@
 
 [中文](README.md)
 
-Turn a personal whole-genome sequencing delivery (FASTQ / BAM / CRAM, GRCh37) into an audited, bilingual single-file HTML report.
-
-This is the whole-genome route of [Genome Atlas](../README.en.md). The array route is [`array/`](../array). **The two routes do not share conventions.** The only agent skill is [`../SKILL.md`](../SKILL.md) at the repository root. Do not register this directory as a second skill.
+Manual instructions for the whole-genome route. The input is FASTQ, or a coordinate-sorted BAM or CRAM, around 30× on GRCh37. The output is one bilingual page you open in a browser. Install, disk and time are on the [repository home page](../README.en.md). The array route is [`array/`](../array); the two routes do not share conventions. Do not register this directory as a second skill.
 
 Example report: <https://dayuguo.github.io/genome-atlas-skill/wgs/example/report.html> (source [`example/report.html`](example/report.html)).
 

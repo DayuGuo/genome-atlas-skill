@@ -2,9 +2,7 @@
 
 [中文](README.md)
 
-Turns a consumer genotyping export (WeGene / 23andMe format, GRCh37) into an **audited, reproducible, bilingual
-(中文/English)** single-file HTML report. The agent instructions are [`../SKILL.md`](../SKILL.md) at the
-repository root: how to run the pipeline, how to write conclusions, and what it must not say.
+Manual instructions for the array route. The input is a text table (id, chromosome, position, genotype, GRCh37). The output is one bilingual page you open in a browser. To install the assistant, use [`../README.md`](../README.en.md). Do not register this directory as a second skill.
 
 Example report: **https://dayuguo.github.io/genome-atlas-skill/array/example/report.html** (live preview; source [`example/report.html`](example/report.html), an East Asian sample, published with consent, name and sex removed).
 
